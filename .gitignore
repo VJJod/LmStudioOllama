@@ -1,0 +1,8 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/.vs
+/LLStudioOllamaConsoleApp/.vs/LLStudioOllamaConsoleApp
+/LLStudioOllamaConsoleApp/bin/Debug/net8.0
+/LLStudioOllamaConsoleApp/obj
