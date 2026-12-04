@@ -1,6 +1,17 @@
-﻿using Microsoft.SemanticKernel;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.SemanticKernel.Connectors.Ollama;
+using OllamaSharp;
+using System.Runtime.InteropServices;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration.Json;
+using Microsoft.Extensions.Configuration.EnvironmentVariables;
+using Microsoft.Extensions.Configuration.UserSecrets;
+using System.IO;
 using Microsoft.SemanticKernel.ChatCompletion;
+using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.Connectors.OpenAI;
+using OllamaSharp.Models;
+using System.Net;
 
 namespace LLStudioOllamaConsoleApp
 {
@@ -8,26 +19,49 @@ namespace LLStudioOllamaConsoleApp
     {
         static async Task Main(string[] args)
         {
-            var modeild = "";
-            var endpoint = "";
-            var apikey = "";
+        
 
-            var builder = Kernel.CreateBuilder();
-            builder.AddAzureOpenAIChatCompletion(modeild, endpoint, apikey);
+            //Build and get configuration from appsettings.json, enviornment variables and user secrets
+            IConfiguration config = new ConfigurationBuilder()
+               .SetBasePath(Directory.GetCurrentDirectory())
+               .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+               .AddEnvironmentVariables()
+               .AddUserSecrets<Program>()
+               .Build();
 
-            Kernel kernel = builder.Build();
+            //++@ for ollama
+
+            ////get the endpoint and model id
+            //var ollamaConfig = config.GetSection("ollama");
+            //string ollamaendpoint = ollamaConfig["endpoint"];
+            //string ollamamodelId = ollamaConfig["modelid"];
+
+            //var chatCompletionService = new OllamaApiClient(ollamaendpoint, ollamamodelId).AsChatCompletionService();
+            //--@ for ollama
+
+#pragma warning disable SKEXP0010
+            OpenAIChatCompletionService chatCompletionService = new(config["LMStudio:modelId"], new Uri(config["LMStudio:endpoint"]));
+#pragma warning restore SKEXP0010
+
             //create a chat history
             var history = new ChatHistory();
 
+           
+           
 
-            var chatCompletionService = kernel.GetRequiredService<IChatCompletionService>();
-
-            OpenAIPromptExecutionSettings settings = new()
+            //Ollama Prompt Execution setting
+            OllamaPromptExecutionSettings settings = new()
             {
-                ChatSystemPrompt = "You are a friendly AI Assistant that answers in friendly manner",
-                Temperature = .3,
-                MaxTokens = 1000
+                Temperature = .3f
             };
+
+            //Open API Prompt Execution setting
+            //OpenAIPromptExecutionSettings settings = new()
+            //{
+            //    ChatSystemPrompt = "You are a friendly AI Assistant that answers in friendly manner",
+            //    Temperature = .3,
+            //    MaxTokens = 1000
+            //};
 
             var reducer = new ChatHistoryTruncationReducer(targetCount: 10);
             // var reducer = new ChatHistorySummarizationReducer(chatCompletionService, 2, 2);
